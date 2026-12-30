@@ -110,7 +110,7 @@ Z = dict(tray=0, leds=30, holder=58, bottom=122, wires=146, top=172) if EX else 
 
 # ---------- printed parts ----------
 stl("led_ring_tray_v2", (23.05, -311.05), black, Z["tray"])
-stl("tube_holder", (-151, -251.25), black, Z["holder"])
+stl("tube_holder", (64.79, 7.25), black, Z["holder"])
 stl("center_bottom", (-74.79, -332.79), black, Z["bottom"])
 stl("center_top", (-100, -140), silver, Z["top"])
 
@@ -126,11 +126,11 @@ for i in range(24):
     x, y = polar(R, i * 15 + 7.5); box("cap", (1.2, 2, 0.8), (x, y, 5.0), math.radians(i * 15 + 7.5), copper, Z["leds"], 0.05)
 
 # ---------- tube ----------
-curve("tube", [[(*polar(R, d * 1.5), 15.75) for d in range(240)]], 4.4, tube, Z["holder"], True)
+curve("tube", [[(*polar(R, d * 1.5), 15.0) for d in range(240)]], 4.4, tube, Z["holder"], True)
 
 # ---------- copper coils, wound in the ten spools ----------
 def spool(t, grow):
-    # rounded rectangle around the tube: r 35.4..48.1, z 9.7..21.7
+    # rounded rectangle around the tube: r 35.4..48.1, z 9..21
     hx, hz, rc = 6.35 + grow, 6.0 + grow, 3.0 + grow
     c, s = math.cos(t), math.sin(t); k = 1.0
     lo, hi = 0.0, 20.0
@@ -149,7 +149,7 @@ for arm in range(10):
             f = k / (turns * 28); w = -2.45 + 4.9 * (f if layer % 2 == 0 else 1 - f)
             if layer == 3: w *= 0.75
             r, z = spool(2 * math.pi * k / 28, WIRE + layer * 0.47 + random.uniform(-0.05, 0.05))
-            q = er * (R + 0.05 + r) + et * (0.2 + w + 0.16 * math.sin(k * 0.21 + arm + layer)); pts.append((q.x, q.y, 15.7 + z))
+            q = er * (R + 0.05 + r) + et * (w + 0.16 * math.sin(k * 0.21 + arm + layer)); pts.append((q.x, q.y, 15.0 + z))
     curve("coil", [pts], WIRE, copper, Z["holder"])
 
 # ---------- three center LEDs and their wires ----------

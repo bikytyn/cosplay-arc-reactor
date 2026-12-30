@@ -13,6 +13,8 @@ An Iron Man arc reactor for cosplay, built on an ESP8266 (NodeMCU) with WS2812B 
 | <img src="images/finished.jpg" width="400" alt="Finished reactor with copper coils"> | <img src="images/powered-on.jpg" width="400" alt="Reactor glowing blue"> |
 | **Test fit, before winding the coils** | **LED ring in its tray** |
 | <img src="images/test-fit.jpg" width="400" alt="White printed ring with the center piece inside"> | <img src="images/led-ring.jpg" width="400" alt="Close-up of the WS2812B LEDs"> |
+| **Center LEDs wired with copper arcs** | **Running from the NodeMCU** |
+| <img src="images/center-leds.jpg" width="400" alt="Three LEDs on the center base joined by bent copper wires"> | <img src="images/with-nodemcu.jpg" width="400" alt="Reactor connected to the NodeMCU board"> |
 
 ## Hardware
 
@@ -34,12 +36,12 @@ From top to bottom:
 | [`center_top.stl`](3D%20files/center_top.stl) | 1 | silver front grille |
 | [`spacer.stl`](3D%20files/spacer.stl) | 3 | posts that hold the grille above the base |
 | [`center_bottom.stl`](3D%20files/center_bottom.stl) | 1 | base for the 3 center LEDs |
-| [`tube_holder.stl`](3D%20files/tube_holder.stl) | 1 | main ring with ten coil spools, holds the tube and has loops for straps |
+| [`tube_holder.stl`](3D%20files/tube_holder.stl) | 1 | main ring with ten coil spools, holds the tube |
 | [`led_ring_tray_v2.stl`](3D%20files/led_ring_tray_v2.stl) | 1 | tray for the 24-LED ring |
 
 [`led_ring_tray_v1.stl`](3D%20files/led_ring_tray_v1.stl) is the older tray with a floor 0.7 mm thicker. Print only one of the two.
 
-The main ring is about 102 mm across, or 112 mm with the side loops.
+The main ring is about 102 mm across. To wear the reactor on straps, print [`tube_holder_with_loops.stl`](3D%20files/tube_holder_with_loops.stl) instead: it adds two flat loops on the sides and two small round ones at the bottom, which makes it 112 mm wide.
 
 ## Features
 
@@ -93,3 +95,10 @@ At high brightness, the 27 LEDs can draw up to about 1.6 A. A PC USB port can't 
 - `platformio.ini`: the build configuration
 - `3D files/`: printable parts
 - `render/render.py`: the Blender scene behind the images above. Run `blender --background --python render/render.py -- hero out.png` (or `exploded`).
+
+## License
+
+- **Code** (`src/`, `send.py`, `render/`): [MIT](LICENSE)
+- **3D models and images** (`3D files/`, `images/`): [CC BY 4.0](LICENSE-CC-BY-4.0.txt). You can use, change and share them, including commercially, as long as you credit [bikytyn](https://github.com/bikytyn).
+
+This is an unofficial fan project, not affiliated with or endorsed by Marvel.
