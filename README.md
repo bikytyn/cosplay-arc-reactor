@@ -4,7 +4,7 @@ An Iron Man arc reactor for cosplay, built on an ESP8266 (NodeMCU) with WS2812B 
 
 ![Render of the assembled arc reactor](images/render.jpg)
 
-<p align="center"><em>Rendered in Blender from the actual printable parts in this repo.</em></p>
+<p align="center"><em>Rendered in Blender from the printable parts in this repo, with the coils, tube and LEDs modeled after the real build.</em></p>
 
 ## The real thing
 
@@ -25,7 +25,7 @@ An Iron Man arc reactor for cosplay, built on an ESP8266 (NodeMCU) with WS2812B 
 
 ## 3D-printed parts
 
-<img src="images/exploded.jpg" width="420" align="right" alt="Exploded view of the reactor">
+<p align="center"><img src="images/exploded.jpg" width="460" alt="Exploded view of the reactor"></p>
 
 From top to bottom:
 
@@ -40,8 +40,6 @@ From top to bottom:
 [`led_ring_tray_v1.stl`](3D%20files/led_ring_tray_v1.stl) is the older tray with a floor 0.7 mm thicker. Print only one of the two.
 
 The main ring is about 102 mm across, or 112 mm with the side loops.
-
-<br clear="right">
 
 ## Features
 
