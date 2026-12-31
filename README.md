@@ -8,13 +8,9 @@ An Iron Man arc reactor for cosplay, built on an ESP8266 (NodeMCU) with WS2812B 
 
 ## The real thing
 
-| Finished | Powered on |
-|:---:|:---:|
-| <img src="images/finished.jpg" width="400" alt="Finished reactor with copper coils"> | <img src="images/powered-on.jpg" width="400" alt="Reactor glowing blue"> |
-| **Test fit, before winding the coils** | **LED ring in its tray** |
-| <img src="images/test-fit.jpg" width="400" alt="White printed ring with the center piece inside"> | <img src="images/led-ring.jpg" width="400" alt="Close-up of the WS2812B LEDs"> |
-| **Center LEDs wired with copper arcs** | **Running from the NodeMCU** |
-| <img src="images/center-leds.jpg" width="400" alt="Three LEDs on the center base joined by bent copper wires"> | <img src="images/with-nodemcu.jpg" width="400" alt="Reactor connected to the NodeMCU board"> |
+| Finished | Powered on | Center LEDs wired with copper arcs |
+|:---:|:---:|:---:|
+| <img src="images/finished.jpg" width="280" alt="Finished reactor with copper coils"> | <img src="images/powered-on.jpg" width="280" alt="Reactor glowing blue"> | <img src="images/center-leds.jpg" width="280" alt="Three LEDs on the center base joined by bent copper wires"> |
 
 ## Hardware
 
@@ -27,9 +23,9 @@ An Iron Man arc reactor for cosplay, built on an ESP8266 (NodeMCU) with WS2812B 
 
 ## 3D-printed parts
 
-<p align="center"><img src="images/exploded.jpg" width="460" alt="Exploded view of the reactor"></p>
+<p align="center"><img src="images/exploded.jpg" width="800" alt="Exploded view of the reactor, with the copper coils on the left and the clear tube on the right"></p>
 
-From top to bottom:
+The printed parts, from top to bottom. The copper coils (left) and the clear tube (right) both go on the main ring, and the two sets of LEDs are shown above the parts that hold them.
 
 | Part | Qty | What it does |
 |---|:---:|---|

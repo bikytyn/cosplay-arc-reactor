@@ -35,12 +35,12 @@ def mat(name, base, rough=0.5, metal=0.0, trans=0.0, emit=None, strength=0.0, co
     return m
 
 BLUE, ICE = (0.03, 0.30, 1.0), (0.25, 0.65, 1.0)
-black = mat("black PLA", (0.012, 0.012, 0.014), 0.42)
-silver = mat("silver PLA", (0.42, 0.43, 0.45), 0.36, 0.75)
+black = mat("black PLA", (0.030, 0.031, 0.035), 0.45)
+silver = mat("silver PLA", (0.50, 0.51, 0.53), 0.38, 0.6)
 copper = mat("copper", (0.95, 0.42, 0.20), 0.22, 1.0)
 pcb = mat("pcb", (0.008, 0.009, 0.012), 0.3, coat=0.4)
 white = mat("LED body", (0.9, 0.9, 0.88), 0.4)
-led = mat("LED", (0.9, 0.9, 0.7), 0.3, emit=ICE, strength=70 if LIT else 0)
+led = mat("LED", (0.9, 0.9, 0.7), 0.3, emit=ICE, strength=25 if LIT else 0)
 tube = mat("tube", (0.75, 0.88, 1.0), 0.12, trans=1.0 if EX else 0.55)
 if LIT:   # the tube glows, a little brighter above each of the 24 LEDs
     nt = tube.node_tree
@@ -56,7 +56,7 @@ if LIT:   # the tube glows, a little brighter above each of the 24 LEDs
         return n.outputs[0]
     ang = op("ARCTAN2", sep.outputs["Y"], sep.outputs["X"])
     wave = op("POWER", op("ADD", op("MULTIPLY", op("COSINE", op("MULTIPLY", ang, 24)), 0.5), 0.5), 1.5)
-    nt.links.new(op("ADD", op("MULTIPLY", wave, 4.2), 0.9), b.inputs["Emission Strength"])
+    nt.links.new(op("ADD", op("MULTIPLY", wave, 1.9), 0.45), b.inputs["Emission Strength"])
     b.inputs["Emission Color"].default_value = (*BLUE, 1)
 
 # ---------- helpers ----------
@@ -104,9 +104,10 @@ def disc(name, r0, r1, z0, z1, m, z=0.0, n=160):
 
 def polar(r, deg): return r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg))
 
-# vertical offsets for the exploded view
-Z = dict(tray=0, leds=30, holder=58, bottom=122, wires=146, top=172) if EX else dict.fromkeys(
-    ("tray", "leds", "holder", "bottom", "wires", "top"), 0)
+# offsets for the exploded view: the stack is spread vertically, the coils and the tube sit beside it
+Z = dict(tray=-14, leds=36, holder=84, bottom=154, wires=184, spacers=212, top=252) if EX else dict.fromkeys(
+    ("tray", "leds", "holder", "bottom", "wires", "spacers", "top"), 0)
+SIDE = 122 if EX else 0
 
 # ---------- printed parts ----------
 stl("led_ring_tray_v2", (23.05, -311.05), black, Z["tray"])
@@ -126,7 +127,7 @@ for i in range(24):
     x, y = polar(R, i * 15 + 7.5); box("cap", (1.2, 2, 0.8), (x, y, 5.0), math.radians(i * 15 + 7.5), copper, Z["leds"], 0.05)
 
 # ---------- tube ----------
-curve("tube", [[(*polar(R, d * 1.5), 15.0) for d in range(240)]], 4.4, tube, Z["holder"], True)
+curve("tube", [[(*polar(R, d * 1.5), 15.0) for d in range(240)]], 4.4, tube, Z["holder"], True).location.x = SIDE
 
 # ---------- copper coils, wound in the ten spools ----------
 def spool(t, grow):
@@ -150,7 +151,7 @@ for arm in range(10):
             if layer == 3: w *= 0.75
             r, z = spool(2 * math.pi * k / 28, WIRE + layer * 0.47 + random.uniform(-0.05, 0.05))
             q = er * (R + 0.05 + r) + et * (w + 0.16 * math.sin(k * 0.21 + arm + layer)); pts.append((q.x, q.y, 15.0 + z))
-    curve("coil", [pts], WIRE, copper, Z["holder"])
+    curve("coil", [pts], WIRE, copper, Z["holder"]).location.x = -SIDE
 
 # ---------- three center LEDs and their wires ----------
 for i in range(3):
@@ -165,13 +166,13 @@ for i in range(3):
     bpy.ops.wm.stl_import(filepath=os.path.join(PARTS, "spacer.stl")); o = bpy.context.object
     o.data.materials.clear(); o.data.materials.append(black)
     o.data.transform(__import__("mathutils").Matrix.Translation((-59.5, 170.5, 0)))
-    o.location = (x, y, 2 + Z["wires"]); o.rotation_euler.z = math.radians(deg)
+    o.location = (x, y, 2 + Z["spacers"]); o.rotation_euler.z = math.radians(deg)
 
 # ---------- stage ----------
 if LIT:
     me = bpy.data.meshes.new("floor"); s = 3000
     me.from_pydata([(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [], [(0, 1, 2, 3)])
-    add("floor", me, mat("floor", (0.010, 0.011, 0.014), 0.28), -0.02)
+    add("floor", me, mat("floor", (0.022, 0.026, 0.034), 0.55), -0.02)
 
 def look(o, t): o.rotation_euler = (Vector(t) - o.location).to_track_quat("-Z", "Y").to_euler()
 def light(loc, size, power, color, target):
@@ -182,22 +183,26 @@ bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
 cam = bpy.data.cameras.new("cam"); cam.clip_end = 6000
 co = bpy.data.objects.new("cam", cam); col.objects.link(co); scene.camera = co
 if LIT:
-    bg.inputs[0].default_value = (0.004, 0.006, 0.012, 1)
-    t = (0, -1, 9)
-    light((-150, 110, 150), 90, 120000, (1.0, 0.72, 0.48), t)
-    light((170, 90, 120), 70, 230000, (0.6, 0.78, 1.0), t)
-    light((0, -150, 260), 120, 150000, (1, 0.93, 0.85), t)
-    cam.lens = 75; co.location = (47, -236, 275); look(co, (0, -2, 8))
-    cam.dof.use_dof = True; cam.dof.focus_distance = (co.location - Vector((0, -18, 18))).length; cam.dof.aperture_fstop = 0.09
+    bg.inputs[0].default_value = (0.10, 0.12, 0.16, 1)
+    t = (0, 0, 9)
+    light((-190, 150, 230), 160, 750000, (1.0, 0.90, 0.80), t)
+    light((220, 60, 200), 140, 600000, (0.80, 0.89, 1.0), t)
+    light((0, -230, 260), 180, 480000, (1, 0.97, 0.93), t)
+    cam.lens = 78; co.location = (40, -235, 345); look(co, (0, 1, 8))
     scene.render.resolution_x, scene.render.resolution_y = WIDTH, WIDTH * 9 // 16
 else:
-    bg.inputs[0].default_value = (0.055, 0.062, 0.078, 1)
-    t = (0, 0, 96)
-    light((-220, -160, 330), 160, 1300000, (1, 0.95, 0.9), t)
-    light((260, -60, 180), 160, 800000, (0.75, 0.86, 1), t)
-    light((0, 260, 200), 200, 1100000, (1, 1, 1), t)
-    cam.lens = 70; co.location = (0, -430, 340); look(co, t)
-    scene.render.resolution_x, scene.render.resolution_y = WIDTH, WIDTH * 11 // 8
+    # the camera sees a near-black backdrop, the parts are still lit by a brighter world
+    nt = w.node_tree; path = nt.nodes.new("ShaderNodeLightPath"); mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    ca, cb, cr = (next(x for x in side if x.type == "RGBA") for side in (mix.inputs[:7], mix.inputs[7:], mix.outputs))
+    ca.default_value = (0.09, 0.10, 0.125, 1); cb.default_value = (0.0085, 0.0105, 0.015, 1)
+    nt.links.new(path.outputs["Is Camera Ray"], mix.inputs[0]); nt.links.new(cr, bg.inputs[0])
+    t = (0, 0, 128)
+    light((-330, -260, 480), 260, 2300000, (1, 0.95, 0.9), t)
+    light((400, -120, 300), 240, 1600000, (0.78, 0.88, 1), t)
+    light((-120, 420, 330), 300, 1700000, (0.9, 0.95, 1), t)
+    cam.lens = 107; co.location = (0, -960, 134 + 560); look(co, t)
+    scene.render.resolution_x, scene.render.resolution_y = WIDTH, WIDTH * 5 // 6
 
 scene.render.engine = "CYCLES"
 scene.cycles.samples = SAMPLES; scene.cycles.use_denoising = True
@@ -217,7 +222,7 @@ if LIT:   # soft glow around the bright parts
     tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     rl, gl, out = (tree.nodes.new(n) for n in ("CompositorNodeRLayers", "CompositorNodeGlare", "NodeGroupOutput"))
     gl.inputs["Type"].default_value = "Bloom"
-    for k, v in (("Threshold", 1.2), ("Strength", 0.38), ("Size", 0.75)): gl.inputs[k].default_value = v
+    for k, v in (("Threshold", 1.5), ("Strength", 0.22), ("Size", 0.5)): gl.inputs[k].default_value = v
     tree.links.new(rl.outputs["Image"], gl.inputs["Image"]); tree.links.new(gl.outputs["Image"], out.inputs[0])
 scene.render.filepath = OUT
 bpy.ops.render.render(write_still=True)
